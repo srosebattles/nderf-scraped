@@ -3,8 +3,10 @@
 Crawler and parser for the English near-death experience archive at
 [nderf.org](https://www.nderf.org/Archives/archivelist.htm), for personal research.
 
-This repo only fetches and structures the data. Analysis lives elsewhere and reads the files in
-`data/`.
+This repo only fetches and structures the data. The analysis, a pre-registered study of who
+people report meeting, lives in [nderf-analysis](https://github.com/srosebattles/nderf-analysis),
+whose README explains the whole project. The scraped data lives in a private repository,
+nderf-raw-data, kept as this repo's `data/` folder or beside it.
 
 The code here contains no account text and can be shared. **`data/` is a separate git
 repository**, ignored by this one, so the scraped text never ends up in this repo's history.
@@ -35,8 +37,8 @@ Crawl options (after `--`):
   posted accounts. Without it, ones already in `data/raw/` are reused. Account pages are never
   re-downloaded.
 
-Set `NDERF_CONTACT` to add contact details to the crawler's User-Agent if you want the site's
-operators to be able to reach you.
+Set `NDERF_CONTACT` to add contact details to the crawler's User-Agent so the site's
+operators have a way to contact you.
 
 ## Layout
 
@@ -58,6 +60,27 @@ without touching the site.
 [CHALLENGES.md](CHALLENGES.md) collects what made this archive tricky to scrape and how the code
 handles each problem.
 
+## For researchers
+
+[SCHEMA.md](SCHEMA.md) describes every field of a parsed account: the narratives, the
+questionnaire's questions and answers (with the scraper's split of a menu answer from the comment
+after it), the Background fields, NDERF's classification and editor tags, and the posting dates.
+Its last section, "Things to keep in mind when analysing," lists the caveats: what the parser
+can't tell apart, and where NDERF's own pages disagree with each other.
+
+## Design notes
+
+- **Polite by default.** One request at a time, at least a second apart, with a User-Agent that
+  says what the crawler is; network errors, rate limits (429), and server errors are retried with
+  exponential backoff, honoring `Retry-After`. Account pages are downloaded once and never again.
+- **Raw pages are the source of truth.** Crawling and parsing are separate steps: the parser
+  works offline from the saved HTML, so it can be fixed and re-run without touching the site.
+  Every request is logged in `fetch_log.jsonl`.
+- **The data never enters this repository.** `data/` is its own git repository with a private
+  remote, and `.gitignore` excludes it here.
+- **Tests use synthetic pages** that mimic NDERF's markup and hold no account text
+  (`npm test`).
+
 ## What gets crawled
 
 - The 52 half-year archive pages linked from `Archives/archivelist.htm` (1998 onward).
@@ -78,3 +101,9 @@ crawled too.
 
 Not included: the sister site oberf.org (OBEs, after-death communications, etc. that aren't on
 NDERF's index pages) and the non-English archives.
+
+## License
+
+The code is MIT-licensed ([LICENSE](LICENSE)), copyright 2026 Sarah Rose Battles. The license
+covers this repository's code and documentation only. It grants no rights to NDERF's pages or
+the accounts the crawler downloads, which belong to NDERF and the people who shared them.
